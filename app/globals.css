@@ -1,0 +1,23 @@
+@import "tailwindcss";
+
+@theme inline {
+  --font-arcade: var(--font-arcade), monospace;
+  --font-mono-body: var(--font-mono-body), monospace;
+}
+
+@layer base {
+  html,
+  body {
+    font-family: var(--font-mono-body), ui-monospace, SFMono-Regular, Menlo, monospace;
+    overscroll-behavior: none;
+  }
+}
+
+.font-arcade {
+  font-family: var(--font-arcade), monospace;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+

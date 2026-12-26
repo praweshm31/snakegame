@@ -1,0 +1,6 @@
+{
+  "name": "VIPER '84 — Retro Arcade Snake",
+  "description": "Play classic retro CRT arcade Snake in your browser with HTML5 Canvas graphics, chiptune sound effects, multiple arcade modes, and local high score tracking.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
