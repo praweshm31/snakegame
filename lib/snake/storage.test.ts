@@ -93,3 +93,50 @@ test('leaderboard caps at 10 entries and clearArcadeScores empties storage clean
   assert.equal(cleared.leaderboard.length, 0);
   assert.equal(loadArcadeData(store).leaderboard.length, 0);
 });
+
+test('loadArcadeData sanitizes tampered initials and rejects malformed storage entries', () => {
+  const store = createMemoryStorage();
+  store.setItem(
+    'viper84_arcade_data_v1',
+    JSON.stringify({
+      bestScore: 50,
+      bestByMode: {classic: 50, turbo: -10, wrap: 0},
+      lastInitials: '<script>alert(1)</script>',
+      leaderboard: [
+        {
+          id: 'ok-1',
+          initials: '<b>x9!</b>',
+          score: 50,
+          apples: 5,
+          level: 2,
+          mode: 'classic',
+          createdAt: '2026-01-01T00:00:00.000Z',
+        },
+        {
+          id: 'bad-empty',
+          initials: '!!!',
+          score: 999,
+          apples: 10,
+          level: 2,
+          mode: 'classic',
+          createdAt: '2026-01-01T00:00:00.000Z',
+        },
+        {
+          id: 'bad-mode',
+          initials: 'AAA',
+          score: 100,
+          apples: 5,
+          level: 1,
+          mode: 'invalid_mode',
+          createdAt: '2026-01-01T00:00:00.000Z',
+        },
+      ],
+    })
+  );
+
+  const loaded = loadArcadeData(store);
+  assert.equal(loaded.lastInitials, 'SCR');
+  assert.equal(loaded.bestByMode.turbo, 0);
+  assert.equal(loaded.leaderboard.length, 1);
+  assert.equal(loaded.leaderboard[0].initials, 'BX9');
+});

@@ -43,6 +43,7 @@ import {TitleOverlay} from './TitleOverlay';
 import {GameOverModal, PauseModal} from './StatusModals';
 import {HighScoresModal} from './HighScoresModal';
 import {TouchControls} from './TouchControls';
+import {ArcadeBackdrop} from './ArcadeBackdrop';
 
 const HITSTOP_CRASH_SEC = 0.065;
 const DEATH_BEAT_SEC = 0.48;
@@ -646,15 +647,17 @@ export function SnakeArcade() {
 
   return (
     <main
-      className="h-dvh w-screen overflow-hidden bg-[#0B0E0D] flex flex-col items-center justify-center p-2.5 sm:p-4 select-none"
+      className="relative h-dvh w-screen overflow-hidden bg-[#080B0A] flex flex-col items-center justify-center p-2.5 sm:p-4 select-none"
       data-testid="snake-arcade"
       data-phase={phase}
       data-score={hud.score}
       data-best={hud.bestScore}
       data-mode={mode}
     >
+      <ArcadeBackdrop mode={mode} beatingRecord={hud.beatingRecord} />
+
       {/* Arcade Cabinet Shell */}
-      <div className="w-full max-w-[760px] flex flex-col items-center justify-center gap-2.5 sm:gap-3">
+      <div className="relative z-10 w-full max-w-[760px] flex flex-col items-center justify-center gap-2.5 sm:gap-3">
         {/* Top Arcade HUD Strip (visible during gameplay, pause, and game over) */}
         {phase !== 'title' && (
           <div style={{width: `${canvasPx + 16}px`, maxWidth: '100%'}}>

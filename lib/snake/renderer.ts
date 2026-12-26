@@ -197,19 +197,39 @@ function getOrBuildBgCache(
   if (!bctx) return null;
 
   const cell = size / gridSize;
-  bctx.fillStyle = '#0E1511';
+  bctx.fillStyle = '#0D1410';
   bctx.fillRect(0, 0, size, size);
 
   for (let y = 0; y < gridSize; y++) {
     for (let x = 0; x < gridSize; x++) {
       if ((x + y) % 2 === 1) {
-        bctx.fillStyle = '#121B16';
+        bctx.fillStyle = '#121C17';
         bctx.fillRect(x * cell, y * cell, cell, cell);
       }
     }
   }
 
-  bctx.fillStyle = 'rgba(134, 239, 172, 0.09)';
+  // Subtle warm phosphor tube center bloom
+  const bloom = bctx.createRadialGradient(
+    size * 0.5,
+    size * 0.48,
+    size * 0.05,
+    size * 0.5,
+    size * 0.5,
+    size * 0.62
+  );
+  if (mode === 'turbo') {
+    bloom.addColorStop(0, 'rgba(244, 63, 94, 0.055)');
+  } else if (mode === 'wrap') {
+    bloom.addColorStop(0, 'rgba(251, 191, 36, 0.055)');
+  } else {
+    bloom.addColorStop(0, 'rgba(74, 222, 128, 0.06)');
+  }
+  bloom.addColorStop(1, 'rgba(0, 0, 0, 0)');
+  bctx.fillStyle = bloom;
+  bctx.fillRect(0, 0, size, size);
+
+  bctx.fillStyle = 'rgba(134, 239, 172, 0.1)';
   const dotSize = Math.max(1, Math.round(cell * 0.06));
   for (let y = 1; y < gridSize; y++) {
     for (let x = 1; x < gridSize; x++) {
@@ -221,6 +241,35 @@ function getOrBuildBgCache(
       );
     }
   }
+
+  // Subtle arcade corner reticle brackets
+  const bLen = Math.max(10, Math.round(cell * 0.62));
+  const bInset = Math.max(4, Math.round(cell * 0.22));
+  bctx.strokeStyle =
+    mode === 'wrap'
+      ? 'rgba(251, 191, 36, 0.42)'
+      : mode === 'turbo'
+        ? 'rgba(244, 63, 94, 0.4)'
+        : 'rgba(74, 222, 128, 0.34)';
+  bctx.lineWidth = Math.max(1.5, cell * 0.07);
+  bctx.beginPath();
+  // Top-left
+  bctx.moveTo(bInset, bInset + bLen);
+  bctx.lineTo(bInset, bInset);
+  bctx.lineTo(bInset + bLen, bInset);
+  // Top-right
+  bctx.moveTo(size - bInset - bLen, bInset);
+  bctx.lineTo(size - bInset, bInset);
+  bctx.lineTo(size - bInset, bInset + bLen);
+  // Bottom-left
+  bctx.moveTo(bInset, size - bInset - bLen);
+  bctx.lineTo(bInset, size - bInset);
+  bctx.lineTo(bInset + bLen, size - bInset);
+  // Bottom-right
+  bctx.moveTo(size - bInset - bLen, size - bInset);
+  bctx.lineTo(size - bInset, size - bInset);
+  bctx.lineTo(size - bInset, size - bInset - bLen);
+  bctx.stroke();
 
   if (mode === 'wrap') {
     bctx.save();
@@ -261,6 +310,14 @@ function getOrBuildCrtCache(
   for (let y = 0; y < size; y += 3) {
     cctx.fillRect(0, y, size, 1);
   }
+
+  // Subtle curved CRT top-left glass reflection sheen
+  const sheen = cctx.createLinearGradient(0, 0, size * 0.45, size * 0.45);
+  sheen.addColorStop(0, 'rgba(236, 244, 232, 0.045)');
+  sheen.addColorStop(0.5, 'rgba(236, 244, 232, 0.01)');
+  sheen.addColorStop(1, 'rgba(236, 244, 232, 0)');
+  cctx.fillStyle = sheen;
+  cctx.fillRect(0, 0, size, size);
 
   const grad = cctx.createRadialGradient(
     size * 0.5,

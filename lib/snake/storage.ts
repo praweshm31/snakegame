@@ -97,20 +97,38 @@ function isValidMode(mode: unknown): mode is GameMode {
   return mode === 'classic' || mode === 'turbo' || mode === 'wrap';
 }
 
-function isValidEntry(value: unknown): value is HighScoreEntry {
-  if (!value || typeof value !== 'object') return false;
+function sanitizeLoadedEntry(value: unknown): HighScoreEntry | null {
+  if (!value || typeof value !== 'object') return null;
   const e = value as Record<string, unknown>;
-  return (
-    typeof e.id === 'string' &&
-    typeof e.initials === 'string' &&
-    typeof e.score === 'number' &&
-    Number.isFinite(e.score) &&
-    e.score >= 0 &&
-    typeof e.apples === 'number' &&
-    typeof e.level === 'number' &&
-    isValidMode(e.mode) &&
-    typeof e.createdAt === 'string'
-  );
+  if (
+    typeof e.id !== 'string' ||
+    typeof e.initials !== 'string' ||
+    typeof e.score !== 'number' ||
+    !Number.isFinite(e.score) ||
+    e.score < 0 ||
+    typeof e.apples !== 'number' ||
+    !Number.isFinite(e.apples) ||
+    typeof e.level !== 'number' ||
+    !Number.isFinite(e.level) ||
+    !isValidMode(e.mode) ||
+    typeof e.createdAt !== 'string'
+  ) {
+    return null;
+  }
+
+  const cleanedInitials = sanitizeInitials(e.initials);
+  if (cleanedInitials.length === 0) return null;
+
+  return {
+    id: e.id.slice(0, 64),
+    initials: cleanedInitials,
+    score: Math.min(9999999, Math.max(0, Math.floor(e.score))),
+    apples: Math.min(400, Math.max(0, Math.floor(e.apples))),
+    level: Math.min(999, Math.max(1, Math.floor(e.level))),
+    mode: e.mode,
+    createdAt: e.createdAt.slice(0, 40),
+    isDefault: Boolean(e.isDefault),
+  };
 }
 
 export function loadArcadeData(storage?: StorageLike | null): StoredArcadeData {
@@ -122,7 +140,10 @@ export function loadArcadeData(storage?: StorageLike | null): StoredArcadeData {
     if (!raw) return createInitialArcadeData(true);
     const parsed = JSON.parse(raw) as Partial<StoredArcadeData>;
     const leaderboard = Array.isArray(parsed.leaderboard)
-      ? parsed.leaderboard.filter(isValidEntry).slice(0, MAX_LEADERBOARD_ENTRIES)
+      ? parsed.leaderboard
+          .map(sanitizeLoadedEntry)
+          .filter((item): item is HighScoreEntry => item !== null)
+          .slice(0, MAX_LEADERBOARD_ENTRIES)
       : createDefaultLeaderboard();
 
     const bestByMode: Record<GameMode, number> = {
